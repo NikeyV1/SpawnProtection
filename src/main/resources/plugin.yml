@@ -12,3 +12,6 @@ permissions:
   spawnprotection.admin:
     description: "Allows to use admin commands in spawnprotection"
     default: op
+  spawnprotection.assist.exempt:
+    description: "Players with this permission never receive the new player assist"
+    default: false

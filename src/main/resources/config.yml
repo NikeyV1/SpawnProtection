@@ -46,9 +46,31 @@ death-effects: # Gives players potion effects when they die (applied on respawn)
       particles: true
       icon: true
 
+new-player-assist: # Makes the game easier for new players without changing the server difficulty
+  enabled: true
+  max-playtime-minutes: 120 # Players count as new until they reached this total playtime on the server
+  disabled-worlds: [] # Worlds in which the assist does nothing, e.g. [world_nether, world_the_end]
+  show-messages: true # Whether new players get a chat message when the assist starts and ends
+  status-command: true # Whether players can check their remaining assist time with /spawnprotection assist (admins always can)
+  mob-spawns: # Fewer monsters spawn around new players
+    enabled: true
+    spawn-reasons: [NATURAL] # Which spawns get reduced, e.g. NATURAL, PATROL, REINFORCEMENTS
+    check-radius: 128 # A spawn is reduced if the nearest player within this radius is a new player
+    reduction-percent: 50 # Chance in percent that a monster spawn near a new player gets cancelled
+    max-nearby-monsters: 15 # Maximum monsters around a new player before further spawns are blocked, -1 to disable
+    nearby-radius: 48 # Radius used to count the monsters around a new player
+  mob-damage: # Monsters deal less damage to new players
+    enabled: true
+    mode: EASY # EASY: damage as if the server was on Easy difficulty. MULTIPLIER: damage multiplied by the value below
+    multiplier: 0.5
+  easy-starvation: true # Like on Easy, hunger can't take a new player below 5 hearts
+  block-mob-attack-effects: true # Blocks effects from monster attacks (cave spider poison, wither skeleton wither, husk hunger...)
+
 messages:
   protection-ended: "&aYour spawn protection has ended."
   protected-nearby: "&eYou are too close to players who could harm you!"
   aggressor-nearby: "&cDo not chase spawn protected players!"
   mob-protection-started: "&aMonsters can't attack you for &e%time%&a after your first join."
   mob-protection-ended: "&aThe protection against monsters has ended."
+  new-player-assist-active: "&aYou are a new player! Monsters are weaker and rarer around you for &e%time%&a of playtime."
+  new-player-assist-ended: "&eYou are no longer a new player. Monsters now fight at full strength!"

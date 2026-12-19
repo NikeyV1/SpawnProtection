@@ -2,6 +2,7 @@ package de.nikey.spawnProtection.Commands;
 
 import de.nikey.spawnProtection.Listener.ProtectionListener;
 import de.nikey.spawnProtection.Managers.DailyProtectionManager;
+import de.nikey.spawnProtection.Managers.NewPlayerAssistManager;
 import de.nikey.spawnProtection.Managers.ProtectionManager;
 import de.nikey.spawnProtection.Managers.TodayPlaytimeManager;
 import de.nikey.spawnProtection.SpawnProtection;
@@ -52,6 +53,14 @@ public class SpawnProtectionCommand implements TabExecutor {
                     SpawnProtection.getPlugin().reloadConfig();
 
                     player.sendMessage(Component.text("Reloaded the config!").color(NamedTextColor.GREEN));
+                } else if (args[0].equalsIgnoreCase("assist")) {
+                    if (!SpawnProtection.getNewPlayerAssistManager().isStatusCommandEnabled()
+                            && !player.hasPermission("spawnprotection.admin")) {
+                        player.sendMessage(Component.text("This command is currently disabled!", NamedTextColor.RED));
+                        return true;
+                    }
+                    sendAssistStatus(player, player);
+                    return true;
                 } else if (args[0].equalsIgnoreCase("claim")) {
                     ProtectionManager protectionManager = SpawnProtection.getProtectionManager();
                     DailyProtectionManager dailyProtectionManager = SpawnProtection.getDailyProtectionManager();
@@ -95,6 +104,15 @@ public class SpawnProtectionCommand implements TabExecutor {
 
                     protectionManager.endProtection(playerUniqueId);
                     player.sendMessage(Component.text("Your spawn protection has been disabled.", NamedTextColor.GREEN));
+                    return true;
+                }else if (args[0].equalsIgnoreCase("assist")) {
+                    if (!player.hasPermission("spawnprotection.admin"))return true;
+                    Player target = Bukkit.getPlayer(args[1]);
+                    if (target == null) {
+                        player.sendMessage(Component.text("This player isn't online").color(NamedTextColor.RED));
+                        return true;
+                    }
+                    sendAssistStatus(player, target);
                     return true;
                 }else if (args[0].equalsIgnoreCase("confirm")) {
                     if (SpawnProtection.getPlugin().getConfig().getBoolean("protection.disable-attack-confirm",false)) {
@@ -173,16 +191,39 @@ public class SpawnProtectionCommand implements TabExecutor {
         return true;
     }
 
+    private void sendAssistStatus(Player viewer, Player target) {
+        NewPlayerAssistManager assistManager = SpawnProtection.getNewPlayerAssistManager();
+        String subject = viewer.equals(target) ? "You" : target.getName();
+
+        if (!assistManager.isEnabled()) {
+            viewer.sendMessage(Component.text("New player assist is currently disabled.", NamedTextColor.RED));
+            return;
+        }
+
+        if (!assistManager.isNewPlayer(target)) {
+            viewer.sendMessage(Component.text(subject + (viewer.equals(target) ? " don't" : " doesn't") + " have new player assist active.", NamedTextColor.YELLOW));
+            return;
+        }
+
+        String remaining = assistManager.formatPretty(assistManager.getRemainingSeconds(target));
+        viewer.sendMessage(Component.text(subject + (viewer.equals(target) ? " have" : " has") + " new player assist for another " + remaining + " of playtime.", NamedTextColor.GREEN));
+    }
+
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (!(sender instanceof Player)) return Collections.emptyList();
 
         if (command.getName().equalsIgnoreCase("spawnprotection")) {
             if (args.length == 1) {
-                return Arrays.asList("end", "confirm", "set", "clear", "claim", "reload");
+                List<String> subcommands = new ArrayList<>(Arrays.asList("end", "confirm", "set", "clear", "claim", "reload"));
+                if (SpawnProtection.getNewPlayerAssistManager().isStatusCommandEnabled()
+                        || sender.hasPermission("spawnprotection.admin")) {
+                    subcommands.add("assist");
+                }
+                return subcommands;
             } else if (args.length == 2) {
                 if (args[0].equalsIgnoreCase("end") || args[0].equalsIgnoreCase("confirm") || args[0].equalsIgnoreCase("set")
-                        || args[0].equalsIgnoreCase("clear")) {
+                        || args[0].equalsIgnoreCase("clear") || args[0].equalsIgnoreCase("assist")) {
                     return Arrays.stream(Bukkit.getOfflinePlayers())
                             .map(OfflinePlayer::getName)
                             .filter(Objects::nonNull)

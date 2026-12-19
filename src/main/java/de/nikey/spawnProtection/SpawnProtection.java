@@ -1,11 +1,13 @@
 package de.nikey.spawnProtection;
 
 import de.nikey.spawnProtection.Commands.SpawnProtectionCommand;
+import de.nikey.spawnProtection.Listener.NewPlayerAssistListener;
 import de.nikey.spawnProtection.Listener.ProtectionListener;
 import de.nikey.spawnProtection.Listener.ProximityWatcher;
 import de.nikey.spawnProtection.Managers.DailyProtectionManager;
 import de.nikey.spawnProtection.Managers.DeathEffectsManager;
 import de.nikey.spawnProtection.Managers.MobProtectionManager;
+import de.nikey.spawnProtection.Managers.NewPlayerAssistManager;
 import de.nikey.spawnProtection.Managers.ProtectionManager;
 import de.nikey.spawnProtection.Managers.TodayPlaytimeManager;
 import de.nikey.spawnProtection.Util.Metrics;
@@ -27,6 +29,7 @@ public final class SpawnProtection extends JavaPlugin {
     private static DailyProtectionManager dailyProtectionManager;
     private static TodayPlaytimeManager todayPlaytimeManager;
     private static DeathEffectsManager deathEffectsManager;
+    private static NewPlayerAssistManager newPlayerAssistManager;
 
     public static boolean hasTrustEnabled = false;
     public static boolean hasBuffSMPEnabled = false;
@@ -40,10 +43,12 @@ public final class SpawnProtection extends JavaPlugin {
         dailyProtectionManager = new DailyProtectionManager(this);
         todayPlaytimeManager = new TodayPlaytimeManager(this);
         deathEffectsManager = new DeathEffectsManager(this);
+        newPlayerAssistManager = new NewPlayerAssistManager(this);
         getCommand("spawnprotection").setExecutor(new SpawnProtectionCommand());
         getCommand("spawnprotection").setTabCompleter(new SpawnProtectionCommand());
         new ProtectionListener(protectionManager);
         new ProximityWatcher(protectionManager);
+        new NewPlayerAssistListener(this, newPlayerAssistManager);
         loadProtectionTimes();
 
         if (getServer().getPluginManager().getPlugin("Trust") != null) {
@@ -118,6 +123,10 @@ public final class SpawnProtection extends JavaPlugin {
 
     public static DeathEffectsManager getDeathEffectsManager() {
         return deathEffectsManager;
+    }
+
+    public static NewPlayerAssistManager getNewPlayerAssistManager() {
+        return newPlayerAssistManager;
     }
 
     public static SpawnProtection getPlugin() {
